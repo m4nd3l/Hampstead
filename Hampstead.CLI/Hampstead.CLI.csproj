@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hampstead.Core\Hampstead.Core.csproj" />
+    <ProjectReference Include="..\Hampstead.CodeGen.IL\Hampstead.CodeGen.IL.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Versy.CLI</RootNamespace>
+  </PropertyGroup>
+
+</Project>
