@@ -1,15 +1,20 @@
-﻿namespace Hampstead.Core.Text;
+﻿using Hampstead.Core.Primitives;
 
-public class TextLine : Text {
+namespace Hampstead.Core.Text;
+
+public class TextLine : IEquatable<TextLine> {
     public TextSource source { get; }
+    public TextSpan span { get; }
     public LineEndingTypes lineEnding { get; }
+    
+    public UInt start => span.start;
+    public UInt length => span.length;
     public int lineEndingLength => getLength();
-    public int totalLength => length + lineEndingLength;
+    public int totalLength => span.length + lineEndingLength;
 
-    public TextLine(TextSource source, int start, int length, LineEndingTypes lineEnding) {
-        this.source = source;
-        this.start = start;
-        this.length = length;
+    public TextLine(TextSource source, LineEndingTypes lineEnding, UInt start, UInt length) {
+        this.source     = source;
+        span            = new TextSpan(start, length);
         this.lineEnding = lineEnding;
     }
     
@@ -17,9 +22,9 @@ public class TextLine : Text {
         => $"{source[this]}{getEnding() ?? ""}";
     
     public int getLength()
-        => lineEnding switch { LineEndingTypes.CRLF => 2, _ => 1 };
+        => lineEnding switch { LineEndingTypes.CRLF => 2, LineEndingTypes.None => 0, _ => 1 };
     
-    public LineEndingTypes? getLength(string ending)
+    public static LineEndingTypes getLength(string ending)
         => ending switch {
             "\n"     => LineEndingTypes.LF,
             "\r"     => LineEndingTypes.CR,
@@ -27,7 +32,7 @@ public class TextLine : Text {
             "\u0085" => LineEndingTypes.NEL,
             "\u2028" => LineEndingTypes.LS,
             "\u2029" => LineEndingTypes.PS,
-            _        => null
+            _        => LineEndingTypes.None
         };
     
     public string? getEnding()
@@ -40,17 +45,24 @@ public class TextLine : Text {
             LineEndingTypes.PS   => "\u2029",
             _                    => null
         };
-    
-    public static bool operator ==(TextLine left, TextLine right)
-        => left.Equals(right);
-    public static bool operator !=(TextLine left, TextLine right)
-        => !left.Equals(right);
 
-    private bool equals(TextLine other) => source.Equals(other.source) && start == other.start && length == other.length && lineEnding == other.lineEnding;
-    public override int GetHashCode() => HashCode.Combine(source, start, length, (int) lineEnding);
-    public override bool Equals(object? obj) {
-        if (obj is null) return false;
-        if (ReferenceEquals(this, obj)) return true;
-        return obj.GetType() == GetType() && equals((TextLine)obj);
-    }
+    public override string ToString() => $"TextLine({span.start}..{span.end}, {span.end} chars + \"{getEnding() ?? ""}\")";
+
+    public bool Equals(TextLine? other)
+        => other is not null 
+           && source.Equals(other.source) 
+           && span == other.span 
+           && lineEnding.Equals(other.lineEnding);
+
+    public override bool Equals(object? obj)
+        => obj is TextLine other && Equals(other);
+
+    public override int GetHashCode()
+        => HashCode.Combine(source, span, lineEnding);
+
+    public static bool operator ==(TextLine left, TextLine right)
+        => left.Equals((object?) right);
+
+    public static bool operator !=(TextLine left, TextLine right)
+        => !left.Equals((object?) right);
 }

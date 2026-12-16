@@ -1,39 +1,51 @@
-﻿using Hampstead.Core.Exceptions;
-using Hampstead.Core.Primitives;
+﻿using Hampstead.Core.Primitives;
 
 namespace Hampstead.Core.Text;
 
-public class TextSpan : Text {
+public readonly struct TextSpan(UInt start, UInt length) : IEquatable<TextSpan> {
+    public UInt start { get; } = start;
+    public UInt length { get; } = length;
+
     public UInt end => start + length;
     public bool isBlank => length == 0;
-    
-    public TextSpan(UInt start, UInt? length = null, UInt? end = null) {
-        AllArgumentsNullException.throwIfNull(("length", length), ("end", end));
-        this.start = start;
-        if (length is not null)   this.length = length.Value;
-        else if (end is not null) this.length = end.Value - start;
-        else                      throw new AllArgumentsNullException("length", "end");
-    }
 
-    public bool contains(TextSpan span) => span.start >= start && end <= span.end;
-    public bool contains(UInt position) => position >= start && position <= end;
-    public bool overlap(TextSpan span)  => start <= span.end && span.start <= end;
+    public static TextSpan fromBounds(UInt start, UInt end) => new TextSpan(start, end - start);
+    
+    public bool contains(TextSpan span)
+        => span.start >= start && span.end <= end;
+
+    public bool contains(UInt position)
+        => position >= start && position < end;
+
+    public bool overlap(TextSpan span)
+        => start < end && span.start < span.end
+                       && start < span.end && span.start < end;
     public TextSpan? intersection(TextSpan other) {
         UInt intersectionStart = Math.Max(start, other.start);
         UInt intersectionEnd = Math.Min(end, other.end);
-        
-        return intersectionStart > intersectionEnd ? null : new TextSpan(intersectionStart, intersectionEnd - intersectionStart + 1);
+
+        return intersectionStart >= intersectionEnd
+            ? null
+            : new TextSpan(
+                intersectionStart,
+                intersectionEnd - intersectionStart
+            );
     }
 
-    public static bool operator ==(TextSpan left, TextSpan right)
-        => left.Equals(right);
-    public static bool operator !=(TextSpan left, TextSpan right)
-        => !left.Equals(right);
-    
     public override string ToString() => $"TextSpan({start}..{end}, {length} chars)";
-    public override bool Equals(object? obj) {
-        if (obj is null) return false;
-        if (ReferenceEquals(this, obj)) return true;
-        return obj.GetType() == GetType() && equals((TextSpan) obj);
-    }
+    public bool Equals(TextSpan other)
+        => start == other.start 
+           && length == other.length;
+
+    public override bool Equals(object? obj)
+        => obj is TextSpan other && Equals(other);
+
+    public override int GetHashCode()
+        => HashCode.Combine(start, length);
+
+    public static bool operator ==(TextSpan left, TextSpan right)
+        => left.Equals((object?) right);
+
+    public static bool operator !=(TextSpan left, TextSpan right)
+        => !left.Equals((object?) right);
 }
