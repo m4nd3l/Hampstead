@@ -9,14 +9,17 @@ public class TextLocation : IEquatable<TextLocation> {
     public UInt startColumn { get; }
     public UInt endLine { get; }
     public UInt endColumn { get; }
+    public bool unknown { get; }
 
-    public TextLocation(TextSource source, TextSpan span, UInt startLine, UInt startColumn, UInt endLine, UInt endColumn) {
+    public static TextLocation createUnknown(TextSource source, TextSpan span) => new(source, span, 0,0, 0, 0, true);
+    public TextLocation(TextSource source, TextSpan span, UInt startLine, UInt startColumn, UInt endLine, UInt endColumn, bool unknown = false) {
         this.source = source;
         this.span = span;
         this.startLine = startLine;
         this.startColumn = startColumn;
         this.endLine = endLine;
         this.endColumn = endColumn;
+        this.unknown = unknown;
     }
     
     public override string ToString() => $"TextLocation({startLine}:{startColumn} to {endLine}:{endColumn} in {span})";

@@ -67,13 +67,13 @@ public class TextSource {
         return high;
     }
     
-    public TextLocation? getLocation(TextSpan span) {
+    public TextLocation getLocation(TextSpan span) {
         int start = span.start;
         int length = span.length;
 
         if (start < 0 || start > charCount ||
             length < 0 || length > charCount - start)
-            return null;
+            return TextLocation.createUnknown(this, span);
 
         int end = start + length;
 

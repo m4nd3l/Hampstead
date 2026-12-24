@@ -16,4 +16,6 @@ public class DiagnosticBag {
     public void addAll(params List<Diagnostic> toAdd) => toAdd.AddRange(toAdd);
     public void add(TextLocation location, DiagnosticDescriptor? descriptor = null, List<string>? descriptorArguments = null,
         string? otherNotes = null, string? filePath = null) => add(new Diagnostic(location, descriptor, descriptorArguments, otherNotes, filePath));
+    
+    public void clear() => diagnostics.Clear();
 }

@@ -12,7 +12,7 @@ public class Diagnostic {
 
     public DiagnosticCode code => descriptor.code;
     public DiagnosticSeverity severity => descriptor.severity;
-    public string formattedText => string.Format(descriptor.description, descriptorArguments);
+    public string formattedText => string.Format(descriptor.description, [.. descriptorArguments]);
 
     public Diagnostic(TextLocation location, DiagnosticDescriptor? descriptor = null, List<string>? descriptorArguments = null,
         string? otherNotes = null, string? filePath = null) {
@@ -24,5 +24,5 @@ public class Diagnostic {
         fileName = filePath is null ? null : Path.GetFileName(filePath);
     }
 
-    public override string ToString() => $"HS{code:D4}: {formattedText}";
+    public override string ToString() => $"HS{(int) code:D4}: {formattedText}";
 }
