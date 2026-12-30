@@ -8,7 +8,7 @@ public class Token {
     public string code { get; }
     public object? value { get; }
     
-    public Token(TokenType type, TextSpan span, TextSource source, object? value) {
+    public Token(TokenType type, TextSpan span, TextSource source, object? value = null) {
         this.type = type;
         this.span = span;
         this.value = value;

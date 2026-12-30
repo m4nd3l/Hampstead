@@ -3,6 +3,12 @@
   <ItemGroup>
     <ProjectReference Include="..\Hampstead.Core\Hampstead.Core.csproj" />
     <ProjectReference Include="..\Hampstead.CodeGen.IL\Hampstead.CodeGen.IL.csproj" />
+    <ProjectReference Include="..\Hampstead.LanguageServer\Hampstead.LanguageServer.csproj" />
+    <ProjectReference Include="..\Hampstead.Tests\Hampstead.Tests.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dumpify" Version="0.8.0" />
   </ItemGroup>
 
   <PropertyGroup>

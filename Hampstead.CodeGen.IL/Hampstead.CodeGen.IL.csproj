@@ -4,6 +4,10 @@
     <ProjectReference Include="..\Hampstead.Core\Hampstead.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Dumpify" Version="0.8.0" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

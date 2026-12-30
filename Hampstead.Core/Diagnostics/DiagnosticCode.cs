@@ -13,5 +13,10 @@ public enum DiagnosticCode {
     InvalidEscapeSequence,
     UnterminatedInterpolatedString,
     UnterminatedInterpolatedExpression,
-    UnexpectedInterpolationBrace
+    UnexpectedInterpolationBrace,
+    
+    // PARSER 1001 - 1999
+    MissingToken = 1001,
+    UnexpectedToken,
+    AnotherTokenExpected,
 }

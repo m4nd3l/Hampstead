@@ -7,6 +7,7 @@ public class Keywords {
         keywords = new Dictionary<string, TokenType> {
             {"params", TokenType.Params},
             {"if", TokenType.If},
+            {"elif", TokenType.Elif},
             {"else", TokenType.Else},
             {"while", TokenType.While},
             {"do", TokenType.Do},

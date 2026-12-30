@@ -105,6 +105,7 @@ public enum TokenType {
 
     // Conditional keywords
     If,                         // if
+    Elif,                       // elif
     Else,                       // else
 
     // Loop keywords

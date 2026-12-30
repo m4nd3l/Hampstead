@@ -9,7 +9,7 @@ public readonly struct TextSpan(UInt start, UInt length) : IEquatable<TextSpan> 
     public UInt end => start + length;
     public bool isBlank => length == 0;
 
-    public static TextSpan fromBounds(UInt start, UInt end) => new TextSpan(start, end - start);
+    public static TextSpan fromBounds(UInt start, UInt end) => new(start, end - start);
     
     public bool contains(TextSpan span)
         => span.start >= start && span.end <= end;

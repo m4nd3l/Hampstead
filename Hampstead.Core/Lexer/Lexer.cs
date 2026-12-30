@@ -57,13 +57,13 @@ public class Lexer {
             source.getLocation(TextSpan.fromBounds(start, position)),
             currentContext.type == ContextType.InterpolatedString
                 ? DiagnosticDescriptor.UnterminatedInterpolatedString
-                : DiagnosticDescriptor.UnterminatedInterpolatedExpression
+                : DiagnosticDescriptor.UnterminatedInterpolatedExpression, 
+            filePath: source.path
         );
 
         while (contexts.Count > 1) contexts.Pop();
 
         return createToken(TokenType.Eof);
-
     }
 
     private Token lexNormal() {
@@ -73,7 +73,7 @@ public class Lexer {
             return lexNumber();
         
         switch (get) {
-            case ' ' or '\n' or '\r' or '\u0085' or '\u2028' or '\u2029': 
+            case ' ' or '\t' or '\n' or '\r' or '\u0085' or '\u2028' or '\u2029': 
                 advance(get is '\r' && peek() is '\n' ? 2 : 1);
                 return createToken(TokenType.Whitespace);
             case '(': return createToken(TokenType.OpenParenthesis, action: advance);
@@ -114,7 +114,7 @@ public class Lexer {
                     advance();
 
                 if (position >= source.charCount)
-                    diagnostics.add(source.getLocation(TextSpan.fromBounds(start, position)), DiagnosticDescriptor.UnterminatedComment);
+                    diagnostics.add(source.getLocation(TextSpan.fromBounds(start, position)), DiagnosticDescriptor.UnterminatedComment, filePath: source.path);
                 else
                     advance(2);
 
@@ -193,8 +193,8 @@ public class Lexer {
             return lexIdentifier();
         
         advance();
-        diagnostics.add(source.getLocation(TextSpan.fromBounds(start, position)), DiagnosticDescriptor.UnknownToken, [$"{peek(-1)}"]);
-        return createToken(TokenType.BadToken, get);
+        diagnostics.add(source.getLocation(TextSpan.fromBounds(start, position)), DiagnosticDescriptor.UnknownToken, [$"{peek(-1)}"], filePath: source.path);
+        return createToken(TokenType.BadToken, peek(-1));
     }
     
     private Token lexInterpolatedString() {
@@ -208,7 +208,7 @@ public class Lexer {
         }
 
         if (isLineBreak(get)) {
-            diagnostics.add(source.getLocation(TextSpan.fromBounds(start, position)), DiagnosticDescriptor.UnterminatedInterpolatedString);
+            diagnostics.add(source.getLocation(TextSpan.fromBounds(start, position)), DiagnosticDescriptor.UnterminatedInterpolatedString, filePath: source.path);
             contexts.Pop();
             return lexToken();
         }
@@ -221,7 +221,7 @@ public class Lexer {
                     builder.Append(readEscapeSequence(interpolated: true));
                     continue;
                 case '}':
-                    diagnostics.add(source.getLocation(TextSpan.fromBounds(position, position + 1)), DiagnosticDescriptor.UnexpectedInterpolationBrace);
+                    diagnostics.add(source.getLocation(TextSpan.fromBounds(position, position + 1)), DiagnosticDescriptor.UnexpectedInterpolationBrace, filePath: source.path);
                     break;
             }
 
@@ -337,7 +337,8 @@ public class Lexer {
                 source.getLocation(TextSpan.fromBounds(start, position)),
                 type == TokenType.StringLiteral
                     ? DiagnosticDescriptor.UnterminatedStringLiteral
-                    : DiagnosticDescriptor.UnterminatedCharacterLiteral
+                    : DiagnosticDescriptor.UnterminatedCharacterLiteral,
+                filePath: source.path
             );
         }
 
@@ -345,7 +346,7 @@ public class Lexer {
         if (type != TokenType.CharLiteral) return createToken(type, value);
         if (value.Length == 1) return createToken(type, value[0]);
         
-        diagnostics.add(source.getLocation(TextSpan.fromBounds(start, position)), DiagnosticDescriptor.InvalidCharacterLiteral);
+        diagnostics.add(source.getLocation(TextSpan.fromBounds(start, position)), DiagnosticDescriptor.InvalidCharacterLiteral, filePath: source.path);
 
         return createToken(type);
     }
@@ -413,7 +414,7 @@ public class Lexer {
         return count;
     }
     private Token invalidNumber(string text) {
-        diagnostics.add(source.getLocation(TextSpan.fromBounds(start, position)), DiagnosticDescriptor.InvalidNumericLiteral, [text]);
+        diagnostics.add(source.getLocation(TextSpan.fromBounds(start, position)), DiagnosticDescriptor.InvalidNumericLiteral, [text], filePath: source.path);
         return createToken(TokenType.BadToken, text);
     }
     
@@ -490,7 +491,7 @@ public class Lexer {
 
     private string invalidEscape(int escapeStart) {
         string sequence = source.code.Substring(escapeStart, position - escapeStart);
-        diagnostics.add(source.getLocation(TextSpan.fromBounds(escapeStart, position)), DiagnosticDescriptor.InvalidEscapeSequence, [sequence]);
+        diagnostics.add(source.getLocation(TextSpan.fromBounds(escapeStart, position)), DiagnosticDescriptor.InvalidEscapeSequence, [sequence], filePath: source.path);
         return "\uFFFD";
     }
 }
